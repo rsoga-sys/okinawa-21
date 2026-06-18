@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Okinawa English Journey｜沖縄えいご旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ocean-deep:#0B3C53; --ocean:#0E7C97; --turq:#1BA6C4; --lagoon:#6FD3E0;
+    --foam:#CDEFF4; --sand:#FFF6E9; --coral:#FF6B5E; --coral-soft:#FFE2DD;
+    --gold:#FFC247; --gold-deep:#E89B12; --green:#2BB673; --green-soft:#D8F4E6;
+    --purple:#7E3F98; --ink:#0B3C53; --paper:#FFFFFF;
+    --shadow:0 10px 30px rgba(11,60,83,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"M PLUS Rounded 1c",sans-serif; color:var(--ink);
+    background:radial-gradient(120% 80% at 50% -10%, #8FE0EC 0%, var(--turq) 38%, var(--ocean) 78%, var(--ocean-deep) 100%);
+    min-height:100dvh; display:flex; align-items:center; justify-content:center;
+    padding:18px; overflow-x:hidden;
+  }
+  body::after{
+    content:""; position:fixed; left:0;right:0;bottom:0; height:120px;
+    background:
+      radial-gradient(60px 30px at 20% 0,rgba(255,255,255,.14) 0 60%,transparent 61%),
+      radial-gradient(70px 34px at 55% 10px,rgba(255,255,255,.10) 0 60%,transparent 61%),
+      radial-gradient(60px 30px at 85% 0,rgba(255,255,255,.14) 0 60%,transparent 61%);
+    pointer-events:none; z-index:0;
+  }
+  .app{
+    width:100%; max-width:560px; background:var(--sand); border-radius:28px;
+    box-shadow:var(--shadow); padding:22px 20px 26px; position:relative; z-index:1; border:3px solid #fff;
+  }
+  .screen{display:none; animation:rise .4s ease both;}
+  .screen.active{display:block;}
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){ .screen,.app *{animation:none !important; transition:none !important;} }
+  .display{font-family:"Fredoka",sans-serif;}
+
+  /* START */
+  .hero-badge{width:128px;height:128px;margin:6px auto 10px;display:block;filter:drop-shadow(0 8px 14px rgba(11,60,83,.22));}
+  h1.title{font-family:"Fredoka",sans-serif;font-weight:700;text-align:center;line-height:1.05;font-size:clamp(28px,8vw,40px);color:var(--ocean);letter-spacing:.5px;}
+  h1.title .accent{color:var(--coral);}
+  .subtitle{text-align:center;font-weight:700;color:var(--ocean-deep);margin-top:4px;font-size:15px;letter-spacing:.04em;}
+  .lead{text-align:center;margin:14px 4px 18px;font-size:14px;color:#3a6275;line-height:1.7;}
+  .field-label{font-weight:700;font-size:13px;color:var(--ocean-deep);margin:0 4px 6px;display:block;}
+  input.name{width:100%;font-family:"M PLUS Rounded 1c",sans-serif;font-size:18px;font-weight:700;padding:14px 16px;border:2.5px solid var(--lagoon);border-radius:16px;background:#fff;color:var(--ink);outline:none;}
+  input.name:focus{border-color:var(--turq);box-shadow:0 0 0 4px var(--foam);}
+  .rules{background:#fff;border-radius:18px;padding:14px 16px;margin:16px 0;border:2px dashed var(--lagoon);font-size:13.5px;line-height:1.8;}
+  .rules b{color:var(--coral);}
+  .rules .row{display:flex;gap:9px;align-items:flex-start;}
+  .rules .row + .row{margin-top:4px;}
+  .rules .ic{flex:0 0 auto;font-size:16px;line-height:1.6;}
+
+  .btn{display:block;width:100%;font-family:"Fredoka","M PLUS Rounded 1c",sans-serif;font-weight:700;font-size:19px;padding:15px;border:none;border-radius:18px;background:linear-gradient(180deg,var(--coral),#F0584B);color:#fff;cursor:pointer;box-shadow:0 6px 0 #c9463b;transition:transform .08s,box-shadow .08s;letter-spacing:.03em;}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c9463b;}
+  .btn:focus-visible{outline:3px solid var(--ocean-deep);outline-offset:3px;}
+  .btn.sea{background:linear-gradient(180deg,var(--turq),var(--ocean));box-shadow:0 6px 0 #0a5e72;}
+  .btn.sea:active{box-shadow:0 2px 0 #0a5e72;}
+  .btn.ghost{background:#fff;color:var(--ocean);box-shadow:0 6px 0 var(--lagoon);}
+  .btn.ghost:active{box-shadow:0 2px 0 var(--lagoon);}
+
+  /* HEADER */
+  .hud{margin-bottom:14px;}
+  .hud-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;}
+  .who{font-weight:800;font-size:13px;color:var(--ocean-deep);background:#fff;padding:6px 12px;border-radius:999px;border:2px solid var(--foam);max-width:54%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lives{display:flex;gap:5px;align-items:center;}
+  .lives .lbl{font-size:11px;font-weight:800;color:var(--ocean-deep);margin-right:2px;}
+  .heart{width:24px;height:24px;transition:transform .25s,opacity .25s;}
+  .heart.lost{opacity:.22;transform:scale(.8) rotate(-12deg);}
+
+  .map{position:relative;background:#fff;border-radius:18px;padding:14px 12px 12px;border:2px solid var(--foam);}
+  .map-track{display:flex;justify-content:space-between;position:relative;}
+  .map-line{position:absolute;left:12.5%;right:12.5%;top:21px;height:0;border-top:3px dotted var(--lagoon);z-index:0;}
+  .stop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:25%;}
+  .dot{width:40px;height:40px;border-radius:50%;background:var(--foam);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 3px 8px rgba(11,60,83,.12);}
+  .stop.done .dot{background:var(--green);}
+  .stop.current .dot{background:var(--gold);box-shadow:0 0 0 4px #FFE6AE;}
+  .stop .lbl{font-size:10px;font-weight:700;margin-top:5px;color:#5a7d8c;text-align:center;line-height:1.2;}
+  .stop.current .lbl{color:var(--gold-deep);}
+  .stop.done .lbl{color:var(--green);}
+  .turtle{position:absolute;top:-12px;font-size:22px;transition:left .5s cubic-bezier(.5,1.4,.5,1);transform:translateX(-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.15));}
+
+  .progress{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 0;font-size:12px;font-weight:700;color:var(--ocean-deep);}
+  .bar{flex:1;height:9px;background:#fff;border-radius:99px;margin:0 10px;overflow:hidden;border:1.5px solid var(--foam);}
+  .bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--turq),var(--gold));border-radius:99px;transition:width .35s;}
+
+  /* QUESTION */
+  .card{background:#fff;border-radius:22px;padding:18px 16px 16px;box-shadow:0 8px 20px rgba(11,60,83,.10);border:2px solid #fff;}
+  .q-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;color:#fff;background:var(--turq);padding:4px 11px;border-radius:99px;margin-bottom:12px;}
+  .q-tag.b2{background:var(--coral);}
+  .q-tag.b3{background:var(--gold-deep);}
+  .q-tag.b4{background:var(--green);}
+  .q-prompt{font-weight:800;font-size:16px;margin-bottom:12px;color:var(--ocean-deep);}
+
+  .word-jp{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:30px;text-align:center;color:var(--ocean);background:linear-gradient(180deg,#F2FAFB,#E4F4F6);border:2px solid var(--foam);border-radius:18px;padding:22px 12px;margin-bottom:14px;line-height:1.2;}
+
+  .desc{background:var(--foam);border-radius:16px;padding:14px 14px 12px;font-size:15.5px;line-height:1.7;font-weight:500;color:var(--ocean-deep);margin-bottom:8px;font-family:"Fredoka","M PLUS Rounded 1c",sans-serif;}
+  .speak{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--turq);color:var(--ocean);font-weight:700;font-size:13px;border-radius:99px;padding:7px 14px;cursor:pointer;margin-bottom:14px;}
+  .speak:active{transform:scale(.96);}
+  .speak:focus-visible{outline:3px solid var(--ocean-deep);outline-offset:2px;}
+
+  .options{display:grid;gap:10px;}
+  .opt{font-family:"Fredoka","M PLUS Rounded 1c",sans-serif;text-align:left;font-size:16px;font-weight:600;padding:14px 16px;border-radius:15px;background:#fff;border:2.5px solid var(--lagoon);color:var(--ink);cursor:pointer;transition:transform .06s,border-color .15s,background .15s;}
+  .opt:hover:not(:disabled){border-color:var(--turq);background:#F4FBFC;}
+  .opt:active:not(:disabled){transform:scale(.98);}
+  .opt:focus-visible{outline:3px solid var(--ocean-deep);outline-offset:2px;}
+  .opt:disabled{cursor:default;}
+  .opt.correct{background:var(--green-soft);border-color:var(--green);color:#0e7a4d;}
+  .opt.wrong{background:var(--coral-soft);border-color:var(--coral);color:#c23b30;}
+
+  .hint-jp{font-weight:800;font-size:17px;text-align:center;color:var(--ocean-deep);margin-bottom:4px;}
+  .hint-sub{text-align:center;font-size:12px;color:#6c8b99;margin-bottom:12px;}
+  .answer-line{min-height:56px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:#F2FAFB;border:2.5px dashed var(--lagoon);border-radius:14px;padding:10px;margin-bottom:6px;}
+  .answer-line:empty::before{content:"ここに タップ で 文を つくろう";color:#9fbcc8;font-size:13px;font-weight:700;align-self:center;width:100%;text-align:center;}
+  .answer-line.ok{border-style:solid;border-color:var(--green);background:var(--green-soft);}
+  .answer-line.ng{border-style:solid;border-color:var(--coral);background:var(--coral-soft);}
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px;justify-content:center;}
+  .chunk{font-family:"Fredoka",sans-serif;font-weight:600;font-size:16px;padding:10px 14px;border-radius:12px;border:2.5px solid var(--turq);background:#fff;color:var(--ocean-deep);cursor:pointer;box-shadow:0 3px 0 #b9e2ea;transition:transform .06s;}
+  .chunk:active{transform:translateY(2px);box-shadow:0 1px 0 #b9e2ea;}
+  .chunk:focus-visible{outline:3px solid var(--ocean-deep);outline-offset:2px;}
+  .chunk.placed{background:var(--gold);border-color:var(--gold-deep);box-shadow:0 3px 0 var(--gold-deep);color:#5b3c00;}
+  .chunk.used{opacity:.28;pointer-events:none;}
+
+  .feedback{margin-top:14px;border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;display:none;line-height:1.6;}
+  .feedback.show{display:block;animation:rise .25s ease both;}
+  .feedback.good{background:var(--green-soft);color:#0e7a4d;}
+  .feedback.bad{background:var(--coral-soft);color:#c23b30;}
+  .feedback small{display:block;font-weight:500;color:#4a6c5b;margin-top:3px;font-size:12.5px;}
+  .feedback.bad small{color:#a14a42;}
+  .feedback .warn{display:block;margin-top:6px;color:var(--gold-deep);font-weight:800;font-size:12.5px;}
+
+  .row-btns{margin-top:14px;display:flex;gap:10px;}
+  .row-btns .btn{font-size:17px;padding:13px;}
+
+  /* STAGE TRANSITION */
+  .stage-cut{text-align:center;padding:22px 6px;}
+  .stage-emoji{font-size:64px;display:block;margin-bottom:6px;}
+  .stage-no{font-family:"Fredoka";font-weight:700;color:var(--gold-deep);letter-spacing:.1em;font-size:14px;}
+  .stage-name{font-family:"Fredoka";font-weight:700;font-size:30px;color:var(--ocean);margin:2px 0 4px;}
+  .stage-jp{font-weight:800;font-size:16px;color:var(--ocean-deep);}
+  .stage-desc{font-size:13.5px;color:#5a7d8c;margin:12px auto 10px;line-height:1.7;max-width:92%;}
+  .stage-life{display:inline-block;background:#fff;border:2px solid var(--coral-soft);border-radius:14px;padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--coral);margin-bottom:16px;}
+
+  /* RESULT */
+  .result{text-align:center;}
+  .res-emoji{font-size:70px;display:block;margin:4px 0 2px;}
+  .res-head{font-family:"Fredoka";font-weight:700;font-size:34px;color:var(--gold-deep);line-height:1.05;}
+  .res-head.fail{color:var(--coral);}
+  .stars{font-size:30px;letter-spacing:6px;margin:6px 0 2px;}
+  .stat-row{display:flex;gap:10px;justify-content:center;margin:14px 0;}
+  .stat{background:#fff;border:2px solid var(--foam);border-radius:16px;padding:10px 6px;flex:1;}
+  .stat .n{font-family:"Fredoka";font-weight:700;font-size:24px;color:var(--ocean);line-height:1;}
+  .stat .l{font-size:11px;font-weight:700;color:#6c8b99;margin-top:4px;}
+
+  .title-card{background:linear-gradient(160deg,#FFF4D6,#FFE3A8);border:3px solid var(--gold);border-radius:22px;padding:18px 16px;margin:8px 0 6px;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(232,155,18,.25);}
+  .title-card::before{content:"🌺";position:absolute;font-size:90px;opacity:.12;right:-14px;top:-22px;transform:rotate(15deg);}
+  .title-card .tl-label{font-size:12px;font-weight:800;color:var(--gold-deep);letter-spacing:.12em;}
+  .title-card .tl-name{font-family:"Fredoka","M PLUS Rounded 1c";font-weight:800;font-size:23px;color:#7a4e00;margin-top:4px;line-height:1.3;}
+  .title-card .tl-en{font-family:"Fredoka";font-weight:600;font-size:14px;color:var(--gold-deep);margin-top:6px;}
+  .title-card .tl-user{margin-top:10px;font-size:13px;font-weight:700;color:#7a4e00;}
+  .code{font-family:"Fredoka";font-size:12px;color:#a07a20;margin-top:6px;letter-spacing:.06em;}
+
+  .show-teacher{margin:16px 0 6px;background:var(--ocean-deep);color:#fff;border-radius:18px;padding:16px;font-weight:800;font-size:18px;line-height:1.5;box-shadow:0 8px 18px rgba(11,60,83,.3);animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.025);}}
+  .show-teacher .em{font-size:26px;display:block;margin-bottom:4px;}
+  .fail-tip{font-size:14px;color:#5a7d8c;line-height:1.7;margin:14px 0 18px;}
+  .fail-tip b{color:var(--coral);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- START -->
+  <section class="screen active" id="screen-start">
+    <svg class="hero-badge" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="#1BA6C4"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="4"/>
+      <path d="M6 62 Q25 52 50 62 T94 62 V94 H6 Z" fill="#0E7C97"/>
+      <path d="M6 70 Q28 60 50 70 T94 70 V94 H6 Z" fill="#0B3C53"/>
+      <circle cx="68" cy="30" r="13" fill="#FFC247"/>
+      <g fill="#fff"><circle cx="20" cy="26" r="4"/><circle cx="30" cy="20" r="5"/><circle cx="40" cy="25" r="4"/></g>
+      <g transform="translate(34 52)">
+        <path d="M0 0 q-9 -10 0 -16 q9 6 0 16Z" fill="#FF6B5E"/>
+        <path d="M0 0 q10 -8 0 -16 q-10 6 0 16Z" fill="#FF8A7E" transform="rotate(72)"/>
+        <path d="M0 0 q10 -8 0 -16 q-10 6 0 16Z" fill="#FF6B5E" transform="rotate(144)"/>
+        <path d="M0 0 q10 -8 0 -16 q-10 6 0 16Z" fill="#FF8A7E" transform="rotate(216)"/>
+        <path d="M0 0 q10 -8 0 -16 q-10 6 0 16Z" fill="#FF6B5E" transform="rotate(288)"/>
+        <circle cx="0" cy="0" r="3.4" fill="#FFC247"/>
+      </g>
+    </svg>
+    <h1 class="title display">Okinawa<br><span class="accent">English Journey</span></h1>
+    <p class="subtitle">いしかわ動物園 → 沖縄 えいご旅 🐢</p>
+    <p class="lead">動物園で ウォームアップして、沖縄へ 出発！<br>ぜんぶで <b>4ステージ・29問</b>。<br>全ステージ クリアで 称号が もらえるよ。</p>
+
+    <label class="field-label" for="username">プレイヤー名を いれてね</label>
+    <input class="name" id="username" type="text" maxlength="16" placeholder="なまえ / Your name" autocomplete="off">
+
+    <div class="rules">
+      <div class="row"><span class="ic">🐾</span><span><b>STAGE 1</b> 動物：日本語を 見て、いしかわ動物園の 動物を 英語4択（5問）</span></div>
+      <div class="row"><span class="ic">🍍</span><span><b>STAGE 2</b> グルメ：英語の 特徴を 読んで、沖縄の 食べ物を 4択（7問）</span></div>
+      <div class="row"><span class="ic">🏯</span><span><b>STAGE 3</b> 名所：英語の 紹介を 読んで、沖縄の 場所を 4択（7問）</span></div>
+      <div class="row"><span class="ic">🗣️</span><span><b>STAGE 4</b> 会話：旅で つかう フレーズを 順番に ならべる（10問）</span></div>
+      <div class="row"><span class="ic">❤️</span><span>各 STAGE で <b>3問 まちがえると アウト</b>。次の STAGE で ライフは 回復！</span></div>
+      <div class="row"><span class="ic">🏅</span><span>全 STAGE クリアで <b>ユニークな 称号</b> を ゲット！</span></div>
+    </div>
+
+    <button class="btn sea" id="btn-start">旅に 出発！ Let's go ✈️</button>
+  </section>
+
+  <!-- STAGE TRANSITION -->
+  <section class="screen" id="screen-stage">
+    <div class="stage-cut">
+      <span class="stage-emoji" id="stage-emoji">🐾</span>
+      <div class="stage-no" id="stage-no">STAGE 1 / 4</div>
+      <div class="stage-name display" id="stage-name">Zoo</div>
+      <div class="stage-jp" id="stage-jp">いしかわ動物園 編</div>
+      <p class="stage-desc" id="stage-desc"></p>
+      <span class="stage-life">❤️❤️❤️ ライフ 3 ・ 3問 まちがえると アウト</span>
+    </div>
+    <button class="btn" id="btn-stage-go">スタート！</button>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="screen-quiz">
+    <div class="hud">
+      <div class="hud-top">
+        <div class="who" id="who">👤 —</div>
+        <div class="lives" id="lives" aria-label="ライフ"></div>
+      </div>
+      <div class="map">
+        <div class="map-track">
+          <span class="turtle" id="turtle">🐢</span>
+          <div class="map-line"></div>
+          <div class="stop" data-stop="0"><div class="dot">🐾</div><div class="lbl">動物</div></div>
+          <div class="stop" data-stop="1"><div class="dot">🍍</div><div class="lbl">グルメ</div></div>
+          <div class="stop" data-stop="2"><div class="dot">🏯</div><div class="lbl">名所</div></div>
+          <div class="stop" data-stop="3"><div class="dot">🗣️</div><div class="lbl">会話</div></div>
+        </div>
+        <div class="progress">
+          <span id="prog-label">Q1</span>
+          <span class="bar"><span id="prog-fill" style="width:0%"></span></span>
+          <span id="prog-correct">⭕ 0</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="qcard"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result"></section>
+
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+
+// STAGE 1 — いしかわ動物園 の人気動物 (JP -> EN)  5問
+const ANIMALS = [
+  {jp:"レッサーパンダ",        ans:"Red panda"},
+  {jp:"ゾウ（アジアゾウ）",     ans:"Elephant"},
+  {jp:"ライオン",             ans:"Lion"},
+  {jp:"ユキヒョウ",           ans:"Snow leopard"},
+  {jp:"カピバラ",             ans:"Capybara"}
+];
+const ANIMAL_POOL = ANIMALS.map(a=>a.ans).concat(
+  ["White tiger","Penguin","Hippo","Sea lion","Tiger","Giraffe","Monkey","Bear","Zebra"]);
+
+// STAGE 2 — 沖縄グルメ (英語の特徴 -> 食べ物名)  7問
+const FOODS = [
+  {ans:"Goya (bitter melon)",   desc:"This green vegetable has bumpy skin. It tastes a little bitter. People cook it with tofu and egg."},
+  {ans:"Okinawa soba",          desc:"This is a hot noodle soup. The soup is made from pork. It comes with pork slices and pink fish cake."},
+  {ans:"Sata andagi",           desc:"These are sweet, deep-fried balls. They are like round doughnuts. The top often cracks open."},
+  {ans:"Sea grapes (Umibudo)",  desc:"This is a green seaweed. The tiny balls pop in your mouth. People call it 'green caviar'."},
+  {ans:"Beni-imo tart",         desc:"This sweet is bright purple. It is made from sweet potato. It is a famous Okinawan souvenir."},
+  {ans:"Taco rice",             desc:"This dish has rice, meat, cheese and vegetables. It comes from Mexican tacos. It is a popular fast food in Okinawa."},
+  {ans:"Rafute",                desc:"This is pork belly. It is cooked slowly in soy sauce and sugar. It is soft, sweet and melts in your mouth."}
+];
+const FOOD_POOL = FOODS.map(f=>f.ans).concat(
+  ["Chinsuko","Mango","Pineapple","Awamori","Mozuku seaweed"]);
+
+// STAGE 3 — 沖縄の名所 (英語の紹介 -> 場所名)  7問
+const PLACES = [
+  {ans:"Churaumi Aquarium",          desc:"You can see a huge water tank here. Big whale sharks and manta rays swim in it. It is one of the largest aquariums in the world."},
+  {ans:"Senagajima Umikaji Terrace", desc:"This is a shopping and dining spot on a small island near the airport. The white buildings look like a town in Greece. You can watch planes fly over the sea."},
+  {ans:"Naha Airport",               desc:"This is the gateway to Okinawa. Many planes arrive and leave here every day. Your trip starts and ends at this place."},
+  {ans:"Himeyuri Peace Museum",      desc:"This museum is in the south of the island. It tells the sad story of young students during the war. People visit here to learn about peace."},
+  {ans:"Kokusai Street",             desc:"This is a busy shopping street in Naha. There are many shops and restaurants. You can buy souvenirs and eat local food."},
+  {ans:"Okinawa World",              desc:"This is a theme park about Okinawan culture. You can walk through a long limestone cave full of stalactites. You can also enjoy a snake show and Eisa drum dance."},
+  {ans:"Shuri Castle",               desc:"This is a big red castle. Long ago, the kings of the Ryukyu Kingdom lived here. It is a World Heritage site in Naha."}
+];
+const PLACE_POOL = PLACES.map(p=>p.ans);
+
+// STAGE 4 — 旅の会話フレーズ並べかえ  10問
+const PHRASES = [
+  {jp:"これは いくらですか？",            chunks:["How","much","is","this","please?"]},
+  {jp:"試着しても いいですか？",          chunks:["Can","I","try","this","on?"]},
+  {jp:"これを ください。",                chunks:["Can","I","have","this","one?"]},
+  {jp:"クレジットカードで 払えますか？",    chunks:["Can","I","pay","by","credit","card?"]},
+  {jp:"もっと 安いのは ありますか？",      chunks:["Do","you","have","a","cheaper","one?"]},
+  {jp:"写真を 撮って もらえますか？",      chunks:["Could","you","take","a","picture","please?"]},
+  {jp:"バス停は どこですか？",            chunks:["Where","is","the","bus","stop?"]},
+  {jp:"お土産を 探しています。",          chunks:["I","am","looking","for","souvenirs."]},
+  {jp:"何時に 開きますか？",              chunks:["What","time","does","it","open?"]},
+  {jp:"ビーチは どっちですか？",          chunks:["Which","way","is","the","beach?"]}
+];
+
+// 称号
+const EPITHETS = [
+  "美ら海の冒険者","島の英語マスター","シーサーの守護者","サンゴ礁の語り部",
+  "やんばるの賢者","黄金の三線弾き","ハイビスカスの旅人","青の洞窟の探検家",
+  "守礼の門の番人","南風（はえ）の語り手"
+];
+const EPITHETS_EN = {
+  "美ら海の冒険者":"Adventurer of the Beautiful Sea","島の英語マスター":"Island English Master",
+  "シーサーの守護者":"Guardian of the Shisa","サンゴ礁の語り部":"Storyteller of the Coral Reef",
+  "やんばるの賢者":"Sage of Yanbaru","黄金の三線弾き":"Golden Sanshin Player",
+  "ハイビスカスの旅人":"Hibiscus Traveler","青の洞窟の探検家":"Explorer of the Blue Cave",
+  "守礼の門の番人":"Keeper of Shurei Gate","南風（はえ）の語り手":"Voice of the South Wind"
+};
+
+const STAGES = [
+  {emoji:"🐾", name:"Zoo",         jp:"いしかわ動物園 編", tag:"STAGE 1 ・ ZOO",         cls:"",   prompt:"英語で なんて いう？ Say it in English.",            desc:"出発前の ウォームアップ！ 日本語を 見て、いしかわ動物園の 人気の 動物を 英語で あてよう。"},
+  {emoji:"🍍", name:"Gourmet",     jp:"沖縄グルメ編",     tag:"STAGE 2 ・ GOURMET",     cls:"b2", prompt:"どの 食べ物？ Which Okinawan food is this?",         desc:"英語で 書かれた 食べ物の 特徴を 読んで（🔊で 聞いて）、どの 沖縄グルメか あてよう。"},
+  {emoji:"🏯", name:"Sightseeing", jp:"沖縄名所編",       tag:"STAGE 3 ・ SIGHTSEEING", cls:"b3", prompt:"どこの 場所？ Which place is this?",                 desc:"英語の しょうかい文を 読んで（🔊で 聞いて）、どこの 場所か あてよう。"},
+  {emoji:"🗣️", name:"Talk",        jp:"旅の会話編",       tag:"STAGE 4 ・ TALK",        cls:"b4", prompt:"",                                                   desc:"買い物や 観光で つかう フレーズ。チャンクを 順番に タップして 文を 完成させよう。"}
+];
+const STAGE_SHORT = ["いしかわ動物園","沖縄グルメ","沖縄名所","旅の会話"];
+const STAGE_TURTLE = [12.5, 37.5, 62.5, 87.5];
+
+/* ===================== HELPERS ===================== */
+const $ = s=>document.querySelector(s);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const sample = (pool,n,exclude)=>shuffle(pool.filter(x=>x!==exclude)).slice(0,n);
+const cleanSpeak = s => s.replace(/\s*\(.*?\)/g,"").trim();
+
+const heartSVG = '<svg class="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2 5 5.5 5c2 0 3.4 1.1 4.5 2.6C11.1 6.1 12.5 5 14.5 5 18 5 19.6 8.6 22 11.7 19.5 16.1 12 21 12 21z" fill="#FF6B5E"/></svg>';
+
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=.92;
+  const v=speechSynthesis.getVoices().find(x=>/en[-_]?US/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang));
+  if(v) u.voice=v; speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged=()=>{}; speechSynthesis.getVoices(); }
+
+/* ===================== STATE ===================== */
+let G={};
+function resetGame(){
+  const s0 = shuffle(ANIMALS).map(a=>({stage:0,kind:"word",jp:a.jp,ans:a.ans,
+              opts:shuffle([a.ans,...sample(ANIMAL_POOL,3,a.ans)])}));
+  const s1 = shuffle(FOODS).map(f=>({stage:1,kind:"desc",desc:f.desc,ans:f.ans,
+              opts:shuffle([f.ans,...sample(FOOD_POOL,3,f.ans)])}));
+  const s2 = shuffle(PLACES).map(p=>({stage:2,kind:"desc",desc:p.desc,ans:p.ans,
+              opts:shuffle([p.ans,...sample(PLACE_POOL,3,p.ans)])}));
+  const s3 = shuffle(PHRASES).map(p=>{ let sh; do{sh=shuffle(p.chunks);}while(sh.join(" ")===p.chunks.join(" ")&&p.chunks.length>1);
+              return {stage:3,kind:"order",jp:p.jp,chunks:p.chunks,shuffled:sh};});
+  [[s0],[s1],[s2],[s3]].forEach(([arr])=>arr.forEach((q,i)=>{q.n=i+1;q.of=arr.length;}));
+  G={ name:"", seq:[...s0,...s1,...s2,...s3], i:0, correct:0, mistakes:0,
+      lives:3, lastStage:-1, total:s0.length+s1.length+s2.length+s3.length };
+}
+
+/* ===================== SCREENS ===================== */
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); $(id).classList.add("active"); window.scrollTo(0,0); }
+
+$("#btn-start").addEventListener("click", ()=>{
+  const n=$("#username").value.trim()||"ゲスト";
+  resetGame(); G.name=n; $("#who").textContent="👤 "+n; startNext();
+});
+
+function renderLives(){
+  const box=$("#lives"); box.innerHTML='<span class="lbl">ライフ</span>';
+  for(let i=0;i<3;i++){ const span=document.createElement("span"); span.innerHTML=heartSVG;
+    const h=span.firstChild; if(i>=G.lives) h.classList.add("lost"); box.appendChild(h); }
+}
+function updateMap(){
+  const stage=G.seq[G.i]?G.seq[G.i].stage:3;
+  document.querySelectorAll(".stop").forEach((el,idx)=>{
+    el.classList.toggle("current", idx===stage);
+    el.classList.toggle("done", idx<stage);
+  });
+  $("#turtle").style.left=STAGE_TURTLE[stage]+"%";
+  $("#prog-label").textContent="Q"+(G.i+1)+" / "+G.total;
+  $("#prog-fill").style.width=(G.i/G.total*100)+"%";
+  $("#prog-correct").textContent="⭕ "+G.correct;
+}
+
+function startNext(){
+  if(G.i>=G.seq.length){ finish(); return; }
+  const stage=G.seq[G.i].stage;
+  if(stage!==G.lastStage){
+    G.lastStage=stage; G.lives=3;            // reset lives each new stage
+    const s=STAGES[stage];
+    $("#stage-emoji").textContent=s.emoji;
+    $("#stage-no").textContent="STAGE "+(stage+1)+" / 4";
+    $("#stage-name").textContent=s.name;
+    $("#stage-jp").textContent=s.jp;
+    $("#stage-desc").textContent=s.desc;
+    show("#screen-stage");
+  } else { renderQuestion(); }
+}
+$("#btn-stage-go").addEventListener("click", renderQuestion);
+
+/* ===================== RENDER QUESTION ===================== */
+function renderQuestion(){
+  show("#screen-quiz"); renderLives(); updateMap();
+  const q=G.seq[G.i], S=STAGES[q.stage], card=$("#qcard");
+  const tag=S.tag+" ・ "+q.n+"/"+q.of;
+
+  if(q.kind==="word"){
+    card.innerHTML=
+      '<span class="q-tag '+S.cls+'">'+tag+'</span>'+
+      '<div class="q-prompt">'+S.prompt+'</div>'+
+      '<div class="word-jp">'+q.jp+'</div>'+
+      '<div class="options"></div>'+
+      '<div class="feedback" id="fb"></div>'+
+      '<div class="row-btns" id="nextwrap" style="display:none"><button class="btn sea" id="btn-next">つぎへ →</button></div>';
+    buildOptions(q, card.querySelector(".options"));
+  }
+  else if(q.kind==="desc"){
+    card.innerHTML=
+      '<span class="q-tag '+S.cls+'">'+tag+'</span>'+
+      '<div class="q-prompt">'+S.prompt+'</div>'+
+      '<div class="desc" id="desc">'+q.desc+'</div>'+
+      '<button class="speak" id="btn-speak">🔊 英語を 聞く</button>'+
+      '<div class="options"></div>'+
+      '<div class="feedback" id="fb"></div>'+
+      '<div class="row-btns" id="nextwrap" style="display:none"><button class="btn sea" id="btn-next">つぎへ →</button></div>';
+    $("#btn-speak").addEventListener("click", ()=>speak(q.desc));
+    buildOptions(q, card.querySelector(".options"));
+  }
+  else { // order
+    card.innerHTML=
+      '<span class="q-tag '+S.cls+'">'+tag+'</span>'+
+      '<div class="hint-jp">'+q.jp+'</div>'+
+      '<div class="hint-sub">この 意味に なるように 英語を ならべよう</div>'+
+      '<div class="answer-line" id="ansline" aria-label="作った文"></div>'+
+      '<div class="pool" id="pool"></div>'+
+      '<div class="row-btns"><button class="btn" id="btn-check" disabled>判定する ✔︎</button></div>'+
+      '<div class="feedback" id="fb"></div>'+
+      '<div class="row-btns" id="nextwrap" style="display:none"><button class="btn sea" id="btn-next">つぎへ →</button></div>';
+    buildOrder(q);
+  }
+  card.querySelector("#btn-next")?.addEventListener("click", goNext);
+}
+
+function buildOptions(q, box){
+  q.opts.forEach(opt=>{
+    const b=document.createElement("button"); b.className="opt"; b.textContent=opt;
+    b.addEventListener("click", ()=>answerChoice(b, opt, q.ans, box));
+    box.appendChild(b);
+  });
+}
+
+function answerChoice(btn, chosen, correct, box){
+  const buttons=box.querySelectorAll(".opt"); buttons.forEach(b=>b.disabled=true);
+  const ok=chosen===correct;
+  if(ok){ btn.classList.add("correct"); G.correct++; feedback(true,"せいかい！ Correct! 🎉",""); }
+  else { btn.classList.add("wrong"); buttons.forEach(b=>{if(b.textContent===correct)b.classList.add("correct");}); loseLife(); feedback(false,"ざんねん…！ 正解は:",correct); }
+  speak(cleanSpeak(correct));
+  afterAnswer();
+}
+
+function buildOrder(q){
+  const pool=$("#pool"), line=$("#ansline"), check=$("#btn-check");
+  q.shuffled.forEach((text)=>{
+    const c=document.createElement("button"); c.className="chunk"; c.textContent=text;
+    c.addEventListener("click", ()=>{
+      if(c.classList.contains("used")) return;
+      c.classList.add("used");
+      const tile=document.createElement("button"); tile.className="chunk placed"; tile.textContent=text;
+      tile.addEventListener("click", ()=>{ tile.remove(); c.classList.remove("used"); sync(); });
+      line.appendChild(tile); sync();
+    });
+    pool.appendChild(c);
+  });
+  function sync(){ check.disabled = line.children.length!==q.chunks.length; }
+  check.addEventListener("click", ()=>{
+    const built=[...line.children].map(t=>t.textContent);
+    const ok=built.join(" ")===q.chunks.join(" ");
+    check.disabled=true;
+    pool.querySelectorAll(".chunk").forEach(c=>c.style.pointerEvents="none");
+    [...line.children].forEach(t=>t.style.pointerEvents="none");
+    if(ok){ line.classList.add("ok"); G.correct++; feedback(true,"せいかい！ Correct! 🎉",q.chunks.join(" ")); }
+    else { line.classList.add("ng"); loseLife(); feedback(false,"ざんねん…！ 正しい文は:",q.chunks.join(" ")); }
+    speak(q.chunks.join(" "));
+    afterAnswer();
+  });
+}
+
+function feedback(ok,title,answerText){
+  const fb=$("#fb"); fb.className="feedback show "+(ok?"good":"bad");
+  fb.innerHTML=title + (answerText?'<small>👉 '+answerText+'</small>':"");
+}
+function loseLife(){ G.mistakes++; G.lives--; renderLives(); }
+
+function afterAnswer(){
+  if(G.lives<=0){ setTimeout(()=>finish(true), 1000); return; }   // 3 mistakes in a stage = out
+  if(G.lives===1){ const fb=$("#fb"); if(fb) fb.innerHTML+='<span class="warn">⚠️ ラストチャンス！ このSTAGEで あと1回 まちがえると アウト</span>'; }
+  $("#nextwrap").style.display="flex";
+}
+function goNext(){ G.i++; startNext(); }
+
+/* ===================== RESULT ===================== */
+function finish(forcedFail){
+  const cleared=!forcedFail;
+  const scr=$("#screen-result"); show("#screen-result");
+
+  if(cleared){
+    const epi=EPITHETS[Math.random()*EPITHETS.length|0];
+    const stars=G.mistakes===0?"⭐⭐⭐":(G.mistakes<=3?"⭐⭐":"⭐");
+    const rank=G.mistakes===0?"【伝説 / LEGEND】":(G.mistakes<=3?"【ゴールド / GOLD】":"【クリア / CLEAR】");
+    const code=makeCode();
+    scr.innerHTML=
+      '<div class="result">'+
+        '<span class="res-emoji">🏆</span>'+
+        '<div class="res-head display">CLEAR!</div>'+
+        '<div class="stars">'+stars+'</div>'+
+        '<div class="stat-row">'+
+          '<div class="stat"><div class="n">'+G.correct+'<span style="font-size:14px">/'+G.total+'</span></div><div class="l">せいかい</div></div>'+
+          '<div class="stat"><div class="n">'+G.mistakes+'</div><div class="l">まちがい</div></div>'+
+          '<div class="stat"><div class="n">4<span style="font-size:14px">/4</span></div><div class="l">クリアSTAGE</div></div>'+
+        '</div>'+
+        '<div class="title-card">'+
+          '<div class="tl-label">🏅 あなたの 称号 ・ YOUR TITLE</div>'+
+          '<div class="tl-name">'+rank+'<br>'+epi+'</div>'+
+          '<div class="tl-en">— '+EPITHETS_EN[epi]+' —</div>'+
+          '<div class="tl-user">🧳 '+escapeHtml(G.name)+' さん</div>'+
+          '<div class="code">CODE: '+code+'</div>'+
+        '</div>'+
+        '<div class="show-teacher"><span class="em">📣</span>RYOTA先生に この画面を 見せてね！</div>'+
+        '<div class="row-btns"><button class="btn ghost" id="btn-retry">もう一度 あそぶ 🔁</button></div>'+
+      '</div>';
+  } else {
+    const stage=G.seq[G.i]?G.seq[G.i].stage:0;
+    scr.innerHTML=
+      '<div class="result">'+
+        '<span class="res-emoji">🌊</span>'+
+        '<div class="res-head fail display">GAME OVER</div>'+
+        '<div class="stat-row">'+
+          '<div class="stat"><div class="n">'+G.correct+'<span style="font-size:14px">/'+G.total+'</span></div><div class="l">せいかい</div></div>'+
+          '<div class="stat"><div class="n">STAGE '+(stage+1)+'</div><div class="l">アウトした所</div></div>'+
+        '</div>'+
+        '<p class="fail-tip">「<b>'+STAGE_SHORT[stage]+'</b>」STAGEで <b>3問</b> まちがえて アウト…！<br>各STAGE まちがえて いいのは 2問まで。<br>もう一度 旅に 出よう 🐢✨</p>'+
+        '<div class="row-btns"><button class="btn" id="btn-retry">もう一度 ちょうせん 🔁</button></div>'+
+      '</div>';
+  }
+  scr.querySelector("#btn-retry").addEventListener("click", ()=>{ show("#screen-start"); $("#username").focus(); });
+}
+
+function makeCode(){
+  const d=new Date();
+  const ymd=""+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+  return "OKN-"+ymd+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+window.addEventListener("load", ()=>$("#username").focus());
+</script>
+</body>
+</html>
